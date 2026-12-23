@@ -1,0 +1,38 @@
+MPPT under partial shading (phenomenological multi-peak P-V model)
+250 control steps per run, start 350 V, measurement noise sigma 0.02 kW.
+Efficiency = harvested energy / energy at the global peak.
+Trapped = final power below 95% of the global peak.
+
+uniform: global peak 12.00 kW at 300 V
+  Perturb & Observe          efficiency 0.995  final 0.999 of global  settling step 9  trapped False
+  Incremental Conductance    efficiency 0.995  final 0.999 of global  settling step 7  trapped False
+  PSO + refine               efficiency 0.944  final 0.999 of global  settling step 75  trapped False
+  Hybrid scan + P&O          efficiency 0.957  final 0.999 of global  settling step 18  trapped False
+
+partial_shading_highV_global: global peak 9.08 kW at 312 V
+  Perturb & Observe          efficiency 0.998  final 0.999 of global  settling step 4  trapped False
+  Incremental Conductance    efficiency 0.996  final 0.998 of global  settling step 5  trapped False
+  PSO + refine               efficiency 0.979  final 0.999 of global  settling step 74  trapped False
+  Hybrid scan + P&O          efficiency 0.976  final 1.000 of global  settling step 18  trapped False
+
+severe_shading_lowV_global: global peak 8.62 kW at 101 V
+  Perturb & Observe          efficiency 0.790  final 0.810 of global  settling step None  trapped True
+  Incremental Conductance    efficiency 0.768  final 0.809 of global  settling step None  trapped True
+  PSO + refine               efficiency 0.910  final 0.996 of global  settling step 80  trapped False
+  Hybrid scan + P&O          efficiency 0.965  final 0.996 of global  settling step 18  trapped False
+
+Monte Carlo: 100 random 3-peak shading patterns
+  Perturb & Observe          mean efficiency 0.938  final 0.956  trapping rate 0.23  median settling step 21.5
+  Incremental Conductance    mean efficiency 0.917  final 0.946  trapping rate 0.25  median settling step 29.0
+  PSO + refine               mean efficiency 0.953  final 0.997  trapping rate 0.02  median settling step 79.0
+  Hybrid scan + P&O          mean efficiency 0.971  final 0.998  trapping rate 0.00  median settling step 18.0
+
+Coupling to dispatch layer (microgrid.py MPC, 100 days,
+solar scaled by mean Monte Carlo MPPT efficiency):
+  P&O efficiency       efficiency 0.938  MPC cost $29.47/day  unmet 0.169 kWh/day  backup 22.8 kWh/day
+  Hybrid efficiency    efficiency 0.971  MPC cost $29.10/day  unmet 0.149 kWh/day  backup 22.4 kWh/day
+
+Limitations: phenomenological P-V bumps, not a single-diode
+model; no temperature, converter dynamics or moving shade
+within a run; coupling uses a scalar mean efficiency, not
+time-varying tracker behaviour inside each dispatch day.

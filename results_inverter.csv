@@ -1,0 +1,16 @@
+scenario,controller,soc,nadir,max_rocof,settling,ss_error,peak_batt,energy_wh
+load_step_3kw,No support,0.55,48.4947,1.4878,5.792,-1.0909,0.0,0.0
+load_step_3kw,Droop,0.55,49.4474,1.4413,1.75,-0.4444,2.2035,8.9094
+load_step_3kw,Droop + virtual inertia,0.55,49.4968,1.292,1.948,-0.4444,2.0794,8.9698
+load_step_3kw,Adaptive VSG + secondary,0.55,49.5848,1.1895,10.368,-0.0222,2.9457,13.1743
+solar_drop_4kw,No support,0.55,47.8642,1.8192,8.316,-1.4548,0.0,0.0
+solar_drop_4kw,Droop,0.55,49.2693,1.2413,2.19,-0.5926,2.9142,11.7139
+solar_drop_4kw,Droop + virtual inertia,0.55,49.3308,0.9265,2.554,-0.5926,2.7636,11.7944
+solar_drop_4kw,Adaptive VSG + secondary,0.55,49.4586,0.6987,11.626,-0.0314,3.9233,17.2937
+solar_drop_4kw_soc,Adaptive VSG + secondary,0.55,49.4586,0.6987,11.626,-0.0314,3.9233,17.2937
+solar_drop_4kw_soc,Adaptive VSG + secondary,0.3,48.9895,1.1186,5.208,-0.7272,2.0,9.7773
+monte_carlo_mean,No support,0.55,48.6055,1.2917,5.6415,-1.0027,0.0,0.0
+monte_carlo_mean,Droop,0.55,49.4954,1.055,1.793,-0.4085,2.0125,8.1171
+monte_carlo_mean,Droop + virtual inertia,0.55,49.5375,0.899,1.5634,-0.4085,1.9071,8.1707
+monte_carlo_mean,Adaptive VSG + secondary,0.55,49.6175,0.796,9.907,-0.0211,2.7059,11.9902
+monte_carlo_mean,Adaptive VSG + secondary,0.3,49.3572,1.0174,5.0516,-0.2952,1.9458,9.1602

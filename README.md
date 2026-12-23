@@ -3,6 +3,16 @@
 When does foresight actually help a solar-battery microgrid, and what
 happens when the forecast is wrong in different ways?
 
+Three coupled layers, each with its own simulation and results:
+
+1. **Energy management (dispatch)** — MPC vs rule-based vs
+   Q-learning with a safety shield, under forecast uncertainty.
+2. **Solar MPPT** — maximum power point tracking under partial
+   shading, and what tracker quality does to dispatch cost.
+3. **Inverter frequency control** — droop vs virtual inertia vs
+   adaptive VSG in a low-inertia islanded microgrid, and how the
+   battery reserve set by dispatch limits frequency support.
+
 This simulation compares five controllers on the same 200 unseen days:
 
 - **Rule-based** — charge on solar surplus, discharge on deficit.
@@ -75,25 +85,98 @@ including backup energy, curtailment and throughput, are in
 4. **Cheap can mean fragile.** The rule-based controller uses the
    least backup energy but sits below the SOC reserve 11.9 h/day
    and leaves the most load unmet.
+5. **Local MPPT fails exactly when shading matters.** P&O and
+   Incremental Conductance trap on a local peak in about a quarter
+   of random shading patterns; a cheap coarse scan before refining
+   never trapped and had the best mean efficiency (0.971).
+6. **The reserve is frequency security too.** Adaptive virtual
+   inertia cuts below-49.5 Hz events from 100% to 16%, but parking
+   the battery at its reserve floor gives most of that back (73%).
+   Dispatch and frequency control cannot be sized independently.
+
+## Solar MPPT under partial shading (`mppt.py`)
+
+Partial shading splits the PV power-voltage curve into multiple
+peaks, and a local tracker can settle on the wrong one. Compared:
+Perturb & Observe, Incremental Conductance, PSO global search +
+refine, and hybrid coarse scan + P&O refine. Search energy counts
+against efficiency.
+
+| Scenario | P&O | IncCond | PSO | Hybrid scan |
+|---|---:|---:|---:|---:|
+| Uniform | 0.995 | 0.995 | 0.944 | 0.957 |
+| Partial, high-V global peak | 0.998 | 0.996 | 0.979 | 0.976 |
+| Severe, low-V global peak | 0.790 trapped | 0.768 trapped | 0.910 | 0.965 |
+| Monte Carlo, 100 shading patterns | 0.938 | 0.917 | 0.953 | **0.971** |
+
+Tracking efficiency, harvested over maximum possible energy.
+Monte Carlo trapping rate: P&O 23%, IncCond 25%, PSO 2%, hybrid 0%.
+Local methods win when there is one peak, because global search
+itself costs energy; they fail exactly when shading moves the
+global peak away from where they start.
+
+Coupling to dispatch: scaling the dispatch layer's solar input by
+mean Monte Carlo efficiency, hybrid tracking (0.971) vs P&O (0.938)
+cuts MPC cost from $29.47 to $29.10/day and unmet load by about
+12% over 100 days. Tracker quality is a dispatch input, not a
+footnote.
+
+![MPPT curves](mppt_curves.svg)
+
+![MPPT efficiency](mppt_efficiency.svg)
+
+## Inverter frequency control (`inverter.py`)
+
+Low-inertia islanded microgrid, 50 Hz, swing-equation model
+(H = 2.5 s on 20 kVA), grid-forming battery inverter at the same
++/-6 kW rating as the dispatch layer. Compared: no support, droop,
+droop + virtual inertia, and adaptive VSG with secondary integral
+restoration (gains scale with RoCoF and SOC headroom).
+
+| Event | No support | Droop | VSG | Adaptive VSG |
+|---|---:|---:|---:|---:|
+| Load step +3 kW, nadir | 48.49 Hz | 49.45 | 49.50 | **49.58 Hz** |
+| Solar drop -4 kW, nadir | 47.86 Hz | 49.27 | 49.33 | **49.46 Hz** |
+| Monte Carlo mean nadir, 200 events | 48.61 Hz | 49.50 | 49.54 | **49.62 Hz** |
+| Events below 49.5 Hz | 100% | 53% | 42% | **16%** |
+| Steady-state error | -1.00 Hz | -0.41 | -0.41 | **-0.02 Hz** |
+
+Coupling to dispatch: at SOC 0.55 the adaptive controller holds
+the solar-drop nadir at 49.46 Hz; parked at the 0.30 reserve floor,
+with discharge derated to protect the reserve, the nadir degrades
+to 48.99 Hz and below-49.5 Hz events jump from 16% to 73%. The
+reserve is doing two jobs, energy and frequency security, and
+should be sized for both. One event uses only tens of Wh, so power
+headroom binds first; sustained secondary restoration must still
+be handed back to dispatch.
+
+![Inverter frequency](inverter_frequency.svg)
+
+![Inverter metrics](inverter_metrics.svg)
 
 ## Limitations
 
-Synthetic profiles only, no field data. Hourly resolution, no
-inverter dynamics, voltage or frequency modelling, no battery ageing
-beyond a throughput cost, single microgrid with no network
-constraints. Q-learning is tabular with a deliberately small state;
-a function-approximation agent with forecast features is the obvious
-next step. Prices and penalties are illustrative.
+Synthetic profiles only, no field data. Dispatch is hourly with no
+network constraints; MPPT uses a phenomenological multi-peak P-V
+model, not single-diode physics, with no temperature or converter
+dynamics; frequency control is a single-bus equivalent with no
+voltage/reactive-power or switching dynamics. No battery ageing
+beyond a throughput cost. Q-learning is tabular with a deliberately
+small state; a function-approximation agent with forecast features
+is the obvious next step. Prices, penalties and gains are
+illustrative.
 
 ## Run
 
 ```bash
 pip install -r requirements.txt
 python3 microgrid.py
+python3 mppt.py
+python3 inverter.py
 ```
 
-Regenerates `results.csv`, `results.txt` and all plots. Fixed seeds;
-evaluation days are unseen during Q-learning training.
+Regenerates all results files and plots. Fixed seeds; evaluation
+days are unseen during Q-learning training.
 
 ## Related reading
 
@@ -102,3 +185,7 @@ evaluation days are unseen during Q-learning training.
 - Vázquez-Canteli & Nagy, reinforcement learning for demand response
   and energy management (review).
 - Alshiekh et al., safe reinforcement learning via shielding.
+- Ishaque & Salam, deterministic particle swarm optimization for
+  photovoltaic system under partial shading.
+- Beck & Hesse, virtual synchronous machine; D'Arco & Suul,
+  virtual synchronous machines in islanded microgrids.

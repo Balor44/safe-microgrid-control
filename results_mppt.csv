@@ -1,0 +1,17 @@
+section,scenario,controller,global_peak_kw,global_peak_v,efficiency,final_vs_global,settling_step,trapped
+scenario,uniform,Perturb & Observe,12.0,300.0,0.9945,0.9987,9,False
+scenario,uniform,Incremental Conductance,12.0,300.0,0.9949,0.9991,7,False
+scenario,uniform,PSO + refine,12.0,300.0,0.9437,0.999,75,False
+scenario,uniform,Hybrid scan + P&O,12.0,300.0,0.9572,0.9991,18,False
+scenario,partial_shading_highV_global,Perturb & Observe,9.083,311.6,0.998,0.9991,4,False
+scenario,partial_shading_highV_global,Incremental Conductance,9.083,311.6,0.9964,0.9976,5,False
+scenario,partial_shading_highV_global,PSO + refine,9.083,311.6,0.9793,0.9993,74,False
+scenario,partial_shading_highV_global,Hybrid scan + P&O,9.083,311.6,0.9762,0.9995,18,False
+scenario,severe_shading_lowV_global,Perturb & Observe,8.623,100.8,0.7896,0.8097,,True
+scenario,severe_shading_lowV_global,Incremental Conductance,8.623,100.8,0.7678,0.8089,,True
+scenario,severe_shading_lowV_global,PSO + refine,8.623,100.8,0.9099,0.9961,80,False
+scenario,severe_shading_lowV_global,Hybrid scan + P&O,8.623,100.8,0.9653,0.9957,18,False
+monte_carlo,100 random shading,Perturb & Observe,,,0.9383,0.9555,21.5,0.23
+monte_carlo,100 random shading,Incremental Conductance,,,0.9173,0.9459,29.0,0.25
+monte_carlo,100 random shading,PSO + refine,,,0.9528,0.9968,79.0,0.02
+monte_carlo,100 random shading,Hybrid scan + P&O,,,0.9714,0.998,18.0,0.0

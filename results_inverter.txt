@@ -1,0 +1,27 @@
+Inverter frequency control, low-inertia islanded microgrid (50 Hz)
+Swing model: H = 2.5 s on 20 kVA base, genset governor primary response, battery inverter +/-6 kW.
+
+Load step +3 kW (SOC 0.55):
+  No support                 nadir 48.49 Hz  RoCoF 1.49 Hz/s  settling 5.8 s  steady-state error -1.09 Hz  peak battery 0.0 kW  energy 0 Wh
+  Droop                      nadir 49.45 Hz  RoCoF 1.44 Hz/s  settling 1.8 s  steady-state error -0.44 Hz  peak battery 2.2 kW  energy 9 Wh
+  Droop + virtual inertia    nadir 49.50 Hz  RoCoF 1.29 Hz/s  settling 1.9 s  steady-state error -0.44 Hz  peak battery 2.1 kW  energy 9 Wh
+  Adaptive VSG + secondary   nadir 49.58 Hz  RoCoF 1.19 Hz/s  settling 10.4 s  steady-state error -0.02 Hz  peak battery 2.9 kW  energy 13 Wh
+
+Solar drop -4 kW over 0.5 s (SOC 0.55):
+  No support                 nadir 47.86 Hz  RoCoF 1.82 Hz/s  settling 8.3 s  steady-state error -1.45 Hz  peak battery 0.0 kW  energy 0 Wh
+  Droop                      nadir 49.27 Hz  RoCoF 1.24 Hz/s  settling 2.2 s  steady-state error -0.59 Hz  peak battery 2.9 kW  energy 12 Wh
+  Droop + virtual inertia    nadir 49.33 Hz  RoCoF 0.93 Hz/s  settling 2.6 s  steady-state error -0.59 Hz  peak battery 2.8 kW  energy 12 Wh
+  Adaptive VSG + secondary   nadir 49.46 Hz  RoCoF 0.70 Hz/s  settling 11.6 s  steady-state error -0.03 Hz  peak battery 3.9 kW  energy 17 Wh
+
+Monte Carlo, 200 random disturbances 1.5-4 kW (SOC 0.55):
+  No support                 mean nadir 48.61 Hz  5th-percentile nadir 47.96 Hz  mean RoCoF 1.29 Hz/s  below 49.5 Hz in 100% of events  steady-state error -1.00 Hz
+  Droop                      mean nadir 49.50 Hz  5th-percentile nadir 49.29 Hz  mean RoCoF 1.06 Hz/s  below 49.5 Hz in 53% of events  steady-state error -0.41 Hz
+  Droop + virtual inertia    mean nadir 49.54 Hz  5th-percentile nadir 49.35 Hz  mean RoCoF 0.90 Hz/s  below 49.5 Hz in 42% of events  steady-state error -0.41 Hz
+  Adaptive VSG + secondary   mean nadir 49.62 Hz  5th-percentile nadir 49.47 Hz  mean RoCoF 0.80 Hz/s  below 49.5 Hz in 16% of events  steady-state error -0.02 Hz
+
+Coupling to the dispatch layer (SOC):
+  At SOC 0.55 the battery holds 6.0 kWh above the 0.30 reserve floor and the full 6 kW discharge is available: adaptive nadir on the solar drop is 49.46 Hz.
+  At the SOC 0.30 reserve floor, discharge is derated to 2 kW to protect the reserve: adaptive nadir degrades to 48.99 Hz and Monte Carlo mean nadir from 49.62 to 49.36 Hz. A dispatch policy that parks the battery at its reserve floor therefore spends frequency security; the reserve is doing two jobs and should be sized for both.
+  One event uses only tens of Wh, so power headroom binds first; but secondary restoration held by battery alone at 3 kW would spend the 6.0 kWh above reserve in about 2.0 hours, so sustained restoration must be handed back to dispatch (genset redispatch).
+
+Limitations: single-bus equivalent, no voltage/reactive-power or switching dynamics, first-order genset governor, illustrative gains. Synthetic disturbances, no field data.
