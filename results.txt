@@ -1,0 +1,27 @@
+Safe microgrid energy management under forecast uncertainty
+Evaluation: 200 unseen simulated days per forecast type; same actual days across forecast types.
+System: 12 kW PV, 24 kWh battery (SOC 0.20-0.90), 6 kW battery power, 4 kW backup at time-of-use prices ($0.55 overnight, $0.85 morning, $1.45 evening peak), unmet penalty $5/kWh.
+Cost is SOC-adjusted: cash cost minus (end SOC - start SOC) x 24 kWh x $0.70/kWh, so draining the battery is not free.
+
+Forecast: gaussian
+  Rule-based           cost $29.95/day (p90 $53.34)  backup 18.5 kWh  unmet 0.59 kWh  curtail 6.2 kWh  throughput 32.5 kWh  reserve-breach 11.9 h/day
+  MPC                  cost $27.76/day (p90 $44.20)  backup 21.0 kWh  unmet 0.17 kWh  curtail 7.5 kWh  throughput 29.9 kWh  reserve-breach 7.3 h/day
+  Q-learning           cost $33.71/day (p90 $52.93)  backup 23.9 kWh  unmet 0.46 kWh  curtail 11.6 kWh  throughput 27.9 kWh  reserve-breach 9.4 h/day
+  Q-learning + shield  cost $29.45/day (p90 $44.79)  backup 23.0 kWh  unmet 0.14 kWh  curtail 8.7 kWh  throughput 29.1 kWh  reserve-breach 2.6 h/day
+  Oracle MPC           cost $25.43/day (p90 $39.19)  backup 21.6 kWh  unmet 0.00 kWh  curtail 8.0 kWh  throughput 28.9 kWh  reserve-breach 4.5 h/day
+
+Forecast: heavy_tail
+  Rule-based           cost $29.95/day (p90 $53.34)  backup 18.5 kWh  unmet 0.59 kWh  curtail 6.2 kWh  throughput 32.5 kWh  reserve-breach 11.9 h/day
+  MPC                  cost $28.20/day (p90 $45.80)  backup 21.2 kWh  unmet 0.20 kWh  curtail 7.8 kWh  throughput 29.7 kWh  reserve-breach 7.5 h/day
+  Q-learning           cost $33.71/day (p90 $52.93)  backup 23.9 kWh  unmet 0.46 kWh  curtail 11.6 kWh  throughput 27.9 kWh  reserve-breach 9.4 h/day
+  Q-learning + shield  cost $29.45/day (p90 $44.79)  backup 23.0 kWh  unmet 0.14 kWh  curtail 8.7 kWh  throughput 29.1 kWh  reserve-breach 2.6 h/day
+  Oracle MPC           cost $25.43/day (p90 $39.19)  backup 21.6 kWh  unmet 0.00 kWh  curtail 8.0 kWh  throughput 28.9 kWh  reserve-breach 4.5 h/day
+
+Forecast: outlier
+  Rule-based           cost $29.95/day (p90 $53.34)  backup 18.5 kWh  unmet 0.59 kWh  curtail 6.2 kWh  throughput 32.5 kWh  reserve-breach 11.9 h/day
+  MPC                  cost $28.52/day (p90 $45.29)  backup 21.3 kWh  unmet 0.21 kWh  curtail 7.5 kWh  throughput 29.4 kWh  reserve-breach 7.8 h/day
+  Q-learning           cost $33.71/day (p90 $52.93)  backup 23.9 kWh  unmet 0.46 kWh  curtail 11.6 kWh  throughput 27.9 kWh  reserve-breach 9.4 h/day
+  Q-learning + shield  cost $29.45/day (p90 $44.79)  backup 23.0 kWh  unmet 0.14 kWh  curtail 8.7 kWh  throughput 29.1 kWh  reserve-breach 2.6 h/day
+  Oracle MPC           cost $25.43/day (p90 $39.19)  backup 21.6 kWh  unmet 0.00 kWh  curtail 8.0 kWh  throughput 28.9 kWh  reserve-breach 4.5 h/day
+
+Note: rule-based and Q-learning do not use the forecast, so their rows repeat across forecast types by construction. Oracle MPC sees the true future and is an upper bound, not a deployable controller.
